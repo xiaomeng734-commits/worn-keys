@@ -1,0 +1,6 @@
+[
+  { "name": "1-how-to-play.jpg", "query": "?shot=title&seed=7" },
+  { "name": "2-wiring-words.jpg", "query": "?shot=play&seed=7" },
+  { "name": "3-workbench.jpg", "query": "?shot=bench&seed=7" },
+  { "name": "4-dawn-results.jpg", "query": "?shot=end&seed=7" }
+]
