@@ -23,11 +23,13 @@ export function pickWord(game, { greedy = false } = {}) {
   const telegram = currentTelegram(game);
   let best = null;
   let bestValue = -Infinity;
+  const codeLetter = telegram.code ? telegram.code[game.wired.length] : null;
   for (const word of WORD_LISTS[telegram.category]) {
     if (!checkWord(word, telegram, game.keys, game.sent).ok) continue;
-    const value = greedy
+    const codeBonus = word[0] === codeLetter ? 5 : 0;
+    const value = codeBonus + (greedy
       ? word.length * 3 - strain(game, word) * 0.5
-      : Math.min(word.length, 6) - strain(game, word) * 2 - (word.length > 6 ? 0.5 * (word.length - 6) : 0);
+      : Math.min(word.length, 6) - strain(game, word) * 2 - (word.length > 6 ? 0.5 * (word.length - 6) : 0));
     if (value > bestValue) { bestValue = value; best = word; }
   }
   return best;

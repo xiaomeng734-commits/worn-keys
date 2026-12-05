@@ -12,6 +12,10 @@ at 0 cracks for good. BANANA burns three As. Each word is a budget, and the long
 the more you write around a dying keyboard. Wire rules bend some telegrams (a censored letter,
 long words only, short words only), and between telegrams you pick one repair at the workbench.
 
+**The wordplay: hidden code words.** Every telegram hides a code word such as S·O·S. If the first
+letters of the words you wire spell it in order (SALMON, OTTER, SEAL) you score +30 a letter and +150
+when it is decoded, but the code decides which keys you must wear down.
+
 - Type letters, `Enter` sends, `Backspace` erases, `1` types the ★ wild key, `Esc` twice abandons a telegram (−1 lamp).
 - Between telegrams: `1` `2` `3` picks a repair. Or click keys and cards.
 

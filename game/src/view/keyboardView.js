@@ -35,7 +35,7 @@ function wildKey(keys, need) {
 }
 
 /** The whole board as HTML. options: typed (preview the cost), small (end screen), controls (Enter/⌫ keys). */
-export function keyboardHtml(keys, { typed = '', small = false, controls = true, top = 500 } = {}) {
+export function keyboardHtml(keys, { typed = '', small = false, controls = true, top = 500, center = 640 } = {}) {
   const need = chargesNeeded(typed);
   const rows = ROWS.map((row) => row.split('').map((letter) => letterKey(keys, letter, need[letter] ?? 0)));
   if (controls) {
@@ -43,5 +43,5 @@ export function keyboardHtml(keys, { typed = '', small = false, controls = true,
     rows[2].unshift(wildKey(keys, need[WILD] ?? 0));
     rows[2].push('<div class="key wide" data-key="Backspace">ERASE<br>⌫</div>');
   }
-  return `<div class="board ${small ? 'small' : ''}" style="top:${top}px">${rows.map((r) => `<div class="krow">${r.join('')}</div>`).join('')}</div>`;
+  return `<div class="board ${small ? 'small' : ''}" style="top:${top}px;left:${center}px">${rows.map((r) => `<div class="krow">${r.join('')}</div>`).join('')}</div>`;
 }

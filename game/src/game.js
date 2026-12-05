@@ -8,6 +8,7 @@ import { buildNight, TELEGRAMS_PER_NIGHT } from './telegrams.js';
 import { checkWord } from './validate.js';
 import { scoreWord, SECOND_BONUS, SAVED_KEY_BONUS, LAMP_BONUS, rankFor } from './scoring.js';
 import { offerRepairs } from './repairs.js';
+import { matchesCodeLetter, CODE_COMPLETE_BONUS } from './codeWords.js';
 
 export const PHASE = { TITLE: 'title', PLAY: 'play', BENCH: 'bench', END: 'end' };
 export const MAX_TYPED = 12;
@@ -35,7 +36,7 @@ export function createGame(seed) {
     results: [],
     log: [],
     flash: null,
-    stats: { words: 0, letters: 0, rejected: 0, cracked: [], longest: '', timeBonus: 0, lastTaps: 0 },
+    stats: { words: 0, letters: 0, rejected: 0, cracked: [], longest: '', timeBonus: 0, lastTaps: 0, codes: 0 },
     ending: null,
   };
 }
@@ -101,10 +102,11 @@ export function sendWord(game) {
   const cracked = spendCharges(game.keys, typed);
   game.streak += 1;
   game.bestStreak = Math.max(game.bestStreak, game.streak);
-  const points = scoreWord(verdict.word, telegram, game.streak, cracked.length);
+  const codeHit = matchesCodeLetter(telegram.code, game.wired.length, verdict.word);
+  const points = scoreWord(verdict.word, telegram, game.streak, cracked.length, codeHit);
   game.score += points.total;
   game.sent.add(verdict.base);
-  game.wired.push({ word: verdict.word, typed, points: points.total });
+  game.wired.push({ word: verdict.word, typed, points: points.total, codeHit });
   game.stats.words += 1;
   game.stats.letters += typed.length;
   game.stats.lastTaps += cracked.length;
@@ -121,10 +123,15 @@ export function sendWord(game) {
 /** The telegram is complete: pay the fuse bonus, then the workbench or dawn. */
 function deliverTelegram(game) {
   const bonus = Math.ceil(game.timeLeft) * SECOND_BONUS;
-  game.score += bonus;
+  const telegram = currentTelegram(game);
+  const decoded = Boolean(telegram.code) && game.wired.every((w) => w.codeHit);
+  const codeBonus = decoded ? CODE_COMPLETE_BONUS : 0;
+  game.score += bonus + codeBonus;
   game.stats.timeBonus += bonus;
-  game.results.push({ index: game.index, delivered: true, bonus, words: game.wired.map((w) => w.word) });
-  afterTelegram(game, `Telegram delivered! Fuse bonus +${bonus}`);
+  if (decoded) game.stats.codes += 1;
+  game.results.push({ index: game.index, delivered: true, bonus, decoded, words: game.wired.map((w) => w.word) });
+  const codeNote = decoded ? ` · CODE ${telegram.code.toUpperCase()} DECODED +${codeBonus}` : '';
+  afterTelegram(game, `Telegram delivered! Fuse bonus +${bonus}${codeNote}`);
 }
 
 /** The fuse burned out or the player skipped: one lamp goes dark. */

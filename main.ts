@@ -1,6 +1,6 @@
 // Worn Keys hand-in (Node 22, standard library only). The game is game/: a storm-night telegraph
-// word game where every letter you send wears its key out (static ES modules, no library, no
-// network). This program copies game/ and screenshots/ (1-how-to-play, 2-wiring-words,
+// word game where every letter you send wears its key out, and the first letters of each
+// telegram's words can spell a hidden code word (static ES modules, no library, no network). This program copies game/ and screenshots/ (1-how-to-play, 2-wiring-words,
 // 3-workbench, 4-dawn-results, taken by shoot.ts) to /output and writes /output/dossier.json, the
 // summary the judge reads, with the vendored make.fun library left unchanged.
 //

@@ -3,6 +3,7 @@
 // six telegrams from the pool with the seeded random, the later ones harder.
 
 import { CATEGORY_LABELS } from './wordLists.js';
+import { pickCodeWord } from './codeWords.js';
 
 /** The islanders: name, role, portrait colours (portraits.js draws them). */
 export const PEOPLE = {
@@ -75,6 +76,7 @@ export function buildNight(random) {
       fuse: FUSE[slot],
       rule,
       censored,
+      code: pickCodeWord(pick.category, want, rule, censored, random),
       ruleText: RULES[rule].text.replace('{L}', (censored ?? '').toUpperCase()),
     };
   });

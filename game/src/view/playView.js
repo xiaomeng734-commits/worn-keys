@@ -26,16 +26,24 @@ function requestHtml(game, telegram) {
   const slots = [];
   for (let i = 0; i < telegram.want; i += 1) {
     const w = game.wired[i];
-    slots.push(w ? `<div class="slot done">✓ ${w.word.toUpperCase()}</div>` : `<div class="slot">${i + 1}</div>`);
+    const letter = telegram.code ? telegram.code[i].toUpperCase() : String(i + 1);
+    const state = !w ? '' : w.codeHit ? 'done hit' : 'done miss';
+    const text = w ? w.word.toUpperCase() : (telegram.code ? `${letter}…` : '');
+    slots.push(`<div class="slot ${state}"><i>${letter}</i><span>${text}</span></div>`);
   }
+  const code = telegram.code ? telegram.code.toUpperCase().split('').join('·') : '';
+  const codeLine = telegram.code
+    ? `<div class="codeline"><b>${code}</b><span>HIDDEN CODE WORD: start each word with its letter. +30 a letter, all ${telegram.want} = +150</span></div>`
+    : '';
   const stamp = telegram.rule !== 'none'
-    ? `<div class="stamp">${telegram.rule === 'censor' ? `CENSORED: NO ${telegram.censored.toUpperCase()}` : telegram.rule === 'long' ? 'LONG WIRE · 6+ LETTERS · ×2' : 'PENNY WIRE · ≤4 LETTERS'}<small>${telegram.ruleText}</small></div>`
+    ? `<div class="stamp">${telegram.rule === 'censor' ? `CENSORED<small>NO ${telegram.censored.toUpperCase()} ON THIS WIRE</small>` : telegram.rule === 'long' ? 'LONG WIRE<small>6+ LETTERS · SCORE ×2</small>' : 'PENNY WIRE<small>≤4 LETTERS · +20 EACH</small>'}</div>`
     : '';
   return `<div class="request">
     <div class="who">${portraitSvg(person)}<div><b>${person.name}</b><span>${person.role}</span></div></div>
     <div class="quote">“${telegram.line}”</div>
     <div class="wants">WIRE ${telegram.want} WORDS FOR<big>${telegram.label}</big></div>
     <div class="slots">${slots.join('')}</div>
+    ${codeLine}
     ${stamp}
   </div>`;
 }
@@ -52,7 +60,18 @@ function costHtml(game) {
     const after = n > have ? `needs ${n}, has ${have}!` : have - n === 0 ? `${have}→0 CRACKS` : `${have}→${have - n}`;
     return `<span class="costchip ${cls}">${name}×${n} <small>${after}</small></span>`;
   });
-  return `<div class="cost"><span class="lbl">THIS WORD WILL SPEND</span>${chips.join('')}</div>`;
+  return `<div class="cost"><span class="lbl">THIS WORD WILL SPEND</span>${chips.join('')}${codeHint(game)}</div>`;
+}
+
+/** Whether the word on the tape starts with the code letter its slot wants. */
+function codeHint(game) {
+  const telegram = currentTelegram(game);
+  if (!telegram.code || game.typed.length === 0) return '';
+  const want = telegram.code[game.wired.length];
+  const first = game.typed[0];
+  if (first === want) return `<span class="costchip code">CODE ${want.toUpperCase()} ✓ +30</span>`;
+  if (first === WILD) return `<span class="costchip code">★ first letter: code ${want.toUpperCase()}?</span>`;
+  return `<span class="costchip warn">code wants ${want.toUpperCase()}…</span>`;
 }
 
 function tapeHtml(game, telegram) {
@@ -76,11 +95,21 @@ function tapeHtml(game, telegram) {
   </div>`;
 }
 
+/** The wire log: this telegram's words in full (accepted with points, refused with the reason), then one line per earlier telegram. */
 function logHtml(game) {
-  const rows = game.log.slice(-8).reverse().map((entry) => entry.ok
+  const telegram = currentTelegram(game);
+  const rows = game.log.filter((entry) => entry.telegram === game.index).slice(-5).reverse().map((entry) => entry.ok
     ? `<div class="logrow ok"><span>✓ ${entry.word.toUpperCase()}</span><b>+${entry.points}</b></div>`
     : `<div class="logrow no"><span>✗ ${entry.word.toUpperCase().replace(/\*/g, '★')}<span class="why">${entry.reason}</span></span></div>`);
-  return `<div class="log"><h3>WIRE LOG</h3>${rows.join('') || '<div class="logrow">Nothing sent yet.</div>'}</div>`;
+  const earlier = game.results.slice().reverse().slice(0, 4).map((r) => {
+    const t = game.night[r.index];
+    const mark = r.delivered ? '✓' : '✗';
+    const code = t.code ? ` <em class="${r.decoded ? 'hit' : ''}">${t.code.toUpperCase()}${r.decoded ? '✓' : ''}</em>` : '';
+    return `<div class="past ${r.delivered ? '' : 'lost'}">${mark} ${r.index + 1}. ${t.label}${code}<small>${r.words.map((w) => w.toUpperCase()).join(' · ') || '—'}</small></div>`;
+  });
+  return `<div class="log"><h3>WIRE LOG · TELEGRAM ${game.index + 1}: ${telegram.label}</h3>
+    ${rows.join('') || '<div class="logrow">Nothing sent yet.</div>'}
+    ${earlier.length ? `<h3 class="sub">EARLIER TONIGHT</h3>${earlier.join('')}` : ''}</div>`;
 }
 
 export function playHtml(game) {

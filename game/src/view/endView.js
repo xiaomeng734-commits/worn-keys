@@ -10,7 +10,8 @@ export function endHtml(game) {
     const result = game.results.find((r) => r.index === i);
     const status = !result ? '<span class="st">·</span>' : result.delivered ? '<span class="st ok">✓</span>' : '<span class="st no">✗</span>';
     const words = result ? result.words.map((w) => w.toUpperCase()).join(' · ') || '—' : 'never reached';
-    return `<div class="sheetrow">${status}<span class="cat">${PEOPLE[telegram.who].name}: ${telegram.label}</span><span>${words}</span></div>`;
+    const code = telegram.code ? `<span class="codetag ${result?.decoded ? 'hit' : ''}">${telegram.code.toUpperCase()}${result?.decoded ? ' ✓' : ''}</span>` : '';
+    return `<div class="sheetrow">${status}<span class="cat">${PEOPLE[telegram.who].name}: ${telegram.label}</span><span class="words">${words}</span>${code}</div>`;
   }).join('');
   const cracked = [...new Set(game.stats.cracked)].map((c) => c.toUpperCase()).join(' ');
   return `
@@ -27,7 +28,7 @@ export function endHtml(game) {
       <div class="stat good"><b>×${Math.min(3, 1 + 0.5 * Math.max(0, game.bestStreak - 1))}</b><span>BEST STREAK (${game.bestStreak})</span></div>
       <div class="stat"><b>+${game.stats.timeBonus}</b><span>FUSE BONUS</span></div>
       <div class="stat good"><b>+${e.keyBonus}</b><span>${e.saved} KEYS SAVED</span></div>
-      <div class="stat"><b>${game.stats.rejected}</b><span>REJECTED WORDS</span></div>
+      <div class="stat gold"><b>${game.stats.codes}/6</b><span>CODE WORDS DECODED</span></div>
     </div>
     <div class="sheet"><h3>THE NIGHT'S WIRE SHEET</h3>${rows}<div class="sheetrow"><span class="st no">⚡</span><span class="cat">Cracked keys</span><span>${cracked || 'none — perfect care'}</span></div></div>
     <div class="scars">THE KEYBOARD<br>AT DAWN<small>${e.saved} of 26 keys survived · ${e.chargesLeft} charges left</small></div>
